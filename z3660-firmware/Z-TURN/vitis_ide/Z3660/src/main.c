@@ -58,6 +58,7 @@ extern ENV_FILE_VARS env_file_vars_temp[9]; // really size 8
 #include "core0_stats.h"
 
 #include "usb_proxy.h"
+#include "core1_blk.h"
 
 // usb state
 // Protocol: 0 = idle/error, 0xFFFF = busy (transfer in progress), other = success (blocks transferred)
@@ -752,7 +753,7 @@ static void core1_loader_init(void)
    c1ld_put(C1LD_W_COUNT,0);
    c1ld_put(C1LD_W_FLIP,0);
    c1ld_put(C1LD_W_FRONT,1);
-   c1ld_put(C1LD_W_FEAT,C1LD_FEAT_OVL_FETCH|C1LD_FEAT_OVL_FLIP|C1LD_FEAT_NET);
+   c1ld_put(C1LD_W_FEAT,C1LD_FEAT_OVL_FETCH|C1LD_FEAT_OVL_FLIP|C1LD_FEAT_NET|C1LD_FEAT_BLK);
    c1ld_put(C1LD_W_MAGIC,C1LD_MAGIC);
 }
 static void core1_loader_poll(void)
@@ -2076,6 +2077,7 @@ int main()
          }
          ethernet_thread(&pt_ethernet);
          c1net_poll();          // core 1's frames out, every turn: its TCP waits on them
+         c1bk_poll();           // core 1's block files on the SD card (core1_blk.c), 16 KB a turn
          usb_thread(&pt_usb);
          {
             static int core1_loader_counter=0;
